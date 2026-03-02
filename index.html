@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Consistency Code — Interactive Worksheets</title>
+<style>
+/* ─── FONT STACKS (no external dependencies) ─── */
+/* Impact/Arial Black for display headings, Georgia for body elegance */
+:root {
+  --accent:      #E94560;
+  --dark:        #0D0D1A;
+  --mid:         #16213E;
+  --card:        #111827;
+  --card-border: rgba(255,255,255,0.08);
+  --gold:        #F5A623;
+  --success:     #2ECC71;
+  --white:       #FFFFFF;
+  --text:        #E2E8F0;
+  --subtle:      #64748B;
+  --subtle2:     #94A3B8;
+  --font-display: Impact, 'Arial Black', 'Franklin Gothic Medium', sans-serif;
+  --font-body:    'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono:    'Courier New', Courier, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--dark);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+.app { max-width: 860px; margin: 0 auto; padding: 0 16px 100px; }
+
+/* ── HERO ── */
+.hero {
+  padding: 60px 24px 48px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -80px; left: 50%;
+  transform: translateX(-50%);
+  width: 600px; height: 420px;
+  background: radial-gradient(ellipse, rgba(233,69,96,0.16) 0%, transparent 65%);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  opacity: 0;
+  animation: fadeUp 0.6s 0.1s ease forwards;
+}
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(52px, 11vw, 90px);
+  line-height: 0.92;
+  color: var(--white);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: fadeUp 0.6s 0.2s ease forwards;
+}
+.hero-title .red { color: var(--accent); }
+.hero-sub {
+  font-size: 15px;
+  color: var(--subtle2);
+  margin-top: 18px;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+  opacity: 0;
+  animation: fadeUp 0.6s 0.3s ease forwards;
+}
+
+/* ── PROGRESS ── */
+.progress-wrap { margin: 4px 0 8px; opacity:0; animation: fadeUp 0.5s 0.4s ease forwards; }
+.progress-track {
+  background: rgba(255,255,255,0.06);
+  border-radius: 100px;
+  height: 5px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 100px;
+  background: linear-gradient(90deg, var(--accent), var(--gold));
+  width: 0%;
+  transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1);
+}
+.progress-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--subtle);
+  text-align: right;
+}
+
+/* ── PRINT BTN ── */
+.print-btn {
+  display: block;
+  margin: 16px auto 24px;
+  padding: 10px 22px;
+  border-radius: 100px;
+  border: 1.5px solid rgba(255,255,255,0.12);
+  background: transparent;
+  color: var(--subtle2);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.print-btn:hover { border-color: rgba(255,255,255,0.25); color: #CBD5E1; }
+
+/* ── TABS ── */
+.tabs-wrap {
+  display: flex;
+  gap: 6px;
+  margin: 4px 0 24px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+  opacity: 0;
+  animation: fadeUp 0.5s 0.45s ease forwards;
+}
+.tabs-wrap::-webkit-scrollbar { display: none; }
+.tab-btn {
+  flex-shrink: 0;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1.5px solid var(--card-border);
+  background: rgba(255,255,255,0.03);
+  color: var(--subtle2);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+.tab-btn:hover { border-color: rgba(233,69,96,0.35); color: #CBD5E1; }
+.tab-btn.active { background: var(--accent); border-color: var(--accent); color: var(--white); }
+
+/* ── CARD ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  padding: 28px;
+  margin-bottom: 14px;
+  animation: fadeUp 0.35s ease both;
+}
+.card-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 20px; }
+.card-icon {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.card-icon.gold-bg { background: var(--gold); }
+.card-icon.mid-bg { background: var(--mid); border: 2px solid var(--accent); }
+.card-title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  letter-spacing: 2px;
+  color: var(--white);
+  line-height: 1;
+  text-transform: uppercase;
+}
+.card-chapter {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-top: 5px;
+}
+.card-desc { font-size: 14px; color: var(--subtle2); line-height: 1.7; margin-bottom: 20px; }
+
+/* ── SECTION LABEL ── */
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 22px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(245,166,35,0.18);
+}
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: rgba(255,255,255,0.07); margin: 22px 0; }
+
+/* ── INPUTS ── */
+textarea, input[type="text"] {
+  width: 100%;
+  background: rgba(255,255,255,0.05);
+  border: 1.5px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  padding: 12px 16px;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  outline: none;
+  resize: vertical;
+}
+textarea { min-height: 78px; }
+input[type="text"] { min-height: 46px; resize: none; }
+textarea:focus, input[type="text"]:focus {
+  border-color: var(--accent);
+  background: rgba(233,69,96,0.05);
+  box-shadow: 0 0 0 3px rgba(233,69,96,0.1);
+}
+textarea::placeholder, input[type="text"]::placeholder { color: rgba(255,255,255,0.2); }
+.field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--subtle);
+  margin-bottom: 6px;
+}
+
+/* ── TWO COL ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 580px) { .two-col { grid-template-columns: 1fr; } }
+.col-box { border-radius: 14px; padding: 18px; }
+.col-box.red-box { background: rgba(233,69,96,0.07); border: 1px solid rgba(233,69,96,0.2); }
+.col-box.green-box { background: rgba(46,204,113,0.06); border: 1px solid rgba(46,204,113,0.2); }
+.col-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+.col-label.red { color: var(--accent); }
+.col-label.green { color: var(--success); }
+
+/* ── IDENTITY BADGE ── */
+.identity-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 100px;
+  background: rgba(233,69,96,0.1);
+  border: 1px solid rgba(233,69,96,0.22);
+  font-size: 12px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  letter-spacing: 1px;
+  margin-bottom: 14px;
+}
+
+/* ── EVIDENCE BOX ── */
+.evidence-box {
+  background: rgba(46,204,113,0.06);
+  border: 1px solid rgba(46,204,113,0.22);
+  border-radius: 16px;
+  padding: 22px;
+  margin-top: 10px;
+}
+.evidence-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--success);
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+.evidence-prompt { font-size: 13px; color: var(--subtle2); margin-bottom: 12px; font-style: italic; }
+
+/* ── HABIT STACK ── */
+.habit-stack {
+  background: rgba(255,255,255,0.025);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 12px;
+}
+.stack-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  letter-spacing: 1.5px;
+  color: var(--gold);
+  margin-bottom: 14px;
+  text-transform: uppercase;
+}
+.formula-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.formula-static {
+  font-size: 13px;
+  color: var(--subtle);
+  font-style: italic;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.formula-input {
+  flex: 1;
+  min-width: 110px;
+  background: rgba(255,255,255,0.05);
+  border: 1.5px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  padding: 8px 12px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  height: 42px;
+  resize: none;
+}
+.formula-input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245,166,35,0.1); }
+.formula-input::placeholder { color: rgba(255,255,255,0.2); font-style: italic; }
+
+/* ── FORMULA BOX ── */
+.formula-box {
+  background: rgba(245,166,35,0.06);
+  border: 1px solid rgba(245,166,35,0.2);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 22px;
+}
+.formula-code {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--gold);
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+.formula-note { font-size: 12px; color: var(--subtle); }
+
+/* ── STEP ROWS ── */
+.step-row { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+.step-num {
+  width: 30px; height: 30px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--white);
+  margin-top: 8px;
+  letter-spacing: 1px;
+}
+
+/* ── EMERGENCY BANNER ── */
+.emergency-banner {
+  background: rgba(233,69,96,0.07);
+  border: 1px solid rgba(233,69,96,0.2);
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 22px;
+}
+.emergency-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #FF8FA0;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.emergency-desc { font-size: 13px; color: var(--subtle2); line-height: 1.6; }
+
+/* ── SCRIPT BOX ── */
+.script-box {
+  background: linear-gradient(135deg, rgba(22,33,62,0.95), rgba(17,24,39,0.95));
+  border: 1px solid rgba(245,166,35,0.22);
+  border-radius: 16px;
+  padding: 24px;
+}
+.script-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--gold);
+  letter-spacing: 2px;
+  margin-bottom: 18px;
+  text-transform: uppercase;
+}
+.script-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+.script-static { color: var(--subtle2); font-style: italic; }
+.script-fill {
+  background: rgba(255,255,255,0.05);
+  border: none;
+  border-bottom: 2px solid var(--gold);
+  border-radius: 4px 4px 0 0;
+  padding: 4px 10px;
+  min-width: 130px;
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 15px;
+  outline: none;
+  transition: background 0.2s;
+}
+.script-fill:focus { background: rgba(245,166,35,0.08); }
+.script-fill::placeholder { color: rgba(255,255,255,0.22); font-style: italic; }
+.script-preview {
+  margin-top: 18px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 13px;
+  color: var(--subtle2);
+  line-height: 1.7;
+}
+.preview-val { color: var(--gold); font-weight: 700; }
+
+/* ── TRACKER ── */
+.tracker-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-bottom: 8px;
+}
+@media (max-width: 520px) { .tracker-grid { grid-template-columns: repeat(4, 1fr); } }
+.day-col { display: flex; flex-direction: column; gap: 6px; }
+.day-head {
+  background: var(--accent);
+  border-radius: 10px;
+  padding: 8px 4px;
+  text-align: center;
+}
+.day-head-num {
+  font-family: var(--font-display);
+  font-size: 26px;
+  color: var(--white);
+  line-height: 1;
+  letter-spacing: 1px;
+}
+.day-head-txt {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: rgba(255,255,255,0.65);
+  text-transform: uppercase;
+}
+.day-win {
+  background: rgba(255,255,255,0.04);
+  border: 1.5px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  padding: 10px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 66px;
+  cursor: pointer;
+  transition: all 0.18s;
+  user-select: none;
+}
+.day-win:hover { border-color: rgba(46,204,113,0.35); transform: translateY(-1px); }
+.day-win.win-checked { background: rgba(46,204,113,0.1); border-color: rgba(46,204,113,0.45); }
+.win-label-txt {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--subtle);
+  text-transform: uppercase;
+}
+.win-circle {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.14);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+  transition: all 0.18s;
+  color: transparent;
+}
+.day-win.win-checked .win-circle {
+  background: var(--success);
+  border-color: var(--success);
+  color: white;
+}
+.win-count {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--success);
+  text-align: center;
+  padding: 8px;
+}
+
+/* ── CRAVING LOG ── */
+.craving-header {
+  display: grid;
+  grid-template-columns: 70px 1fr 66px;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 0 2px;
+}
+.craving-header span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: var(--subtle);
+  text-transform: uppercase;
+}
+.craving-row {
+  display: grid;
+  grid-template-columns: 70px 1fr 66px;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.craving-day-lbl {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--subtle2);
+  text-align: center;
+}
+.craving-note {
+  background: rgba(255,255,255,0.04);
+  border: 1.5px solid rgba(255,255,255,0.09);
+  border-radius: 10px;
+  padding: 8px 12px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+  height: 40px;
+  resize: none;
+}
+.craving-note:focus { border-color: var(--gold); }
+.craving-note::placeholder { color: rgba(255,255,255,0.2); }
+.yn-wrap {
+  display: flex;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255,255,255,0.1);
+  height: 40px;
+}
+.yn-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--subtle);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.yn-btn:hover { background: rgba(255,255,255,0.07); }
+.yn-btn.yn-yes { background: var(--success); color: white; }
+.yn-btn.yn-no { background: rgba(233,69,96,0.6); color: white; }
+
+/* ── FINAL BANNER ── */
+.final-banner {
+  background: linear-gradient(135deg, var(--mid), #1A1A2E);
+  border: 1px solid rgba(233,69,96,0.15);
+  border-radius: 18px;
+  padding: 28px;
+  text-align: center;
+  margin-top: 10px;
+}
+.final-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  color: var(--white);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.final-body { font-size: 13px; color: var(--subtle2); line-height: 1.7; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  background: var(--success);
+  color: white;
+  padding: 10px 22px;
+  border-radius: 100px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: all 0.3s;
+  z-index: 999;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.worksheet { animation: fadeUp 0.35s ease both; }
+
+/* ── PRINT ── */
+@media print {
+  body { background: white !important; color: #111 !important; }
+  .tabs-wrap, .print-btn, .toast { display: none !important; }
+  .card { background: #F9F9F9 !important; border: 1px solid #DDD !important; page-break-inside: avoid; }
+  .hero { padding: 20px 0 16px; }
+  .hero::before { display: none; }
+  .hero-title, .hero-eyebrow, .hero-sub, .progress-wrap { opacity: 1 !important; animation: none !important; }
+  textarea, input[type="text"], .formula-input, .script-fill, .craving-note {
+    border: 1px solid #BBB !important;
+    background: white !important;
+    color: #111 !important;
+  }
+  .worksheet { display: block !important; animation: none !important; }
+  .col-box.red-box { background: #FFF0F3 !important; }
+  .col-box.green-box { background: #F0FFF5 !important; }
+  .evidence-box { background: #F0FFF5 !important; }
+  .script-box, .formula-box, .habit-stack, .emergency-banner, .final-banner { background: #F5F5F5 !important; }
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ── HERO ── -->
+  <div class="hero">
+    <div class="hero-eyebrow">The Consistency Code &middot; Interactive Workbook</div>
+    <div class="hero-title">Rewire Your<br><span class="red">Identity</span></div>
+    <div class="hero-sub">Fill in all 4 worksheets. Your answers save automatically in your browser so you can return anytime.</div>
+  </div>
+
+  <!-- ── PROGRESS ── -->
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">0% complete</div>
+  </div>
+
+  <button class="print-btn" onclick="window.print()">&#128424; Print / Save as PDF</button>
+
+  <!-- ── TABS ── -->
+  <div class="tabs-wrap">
+    <button class="tab-btn active" onclick="switchTab('identity',this)">&#128260; Identity Audit</button>
+    <button class="tab-btn" onclick="switchTab('habits',this)">&#9881;&#65039; Habit Blueprint</button>
+    <button class="tab-btn" onclick="switchTab('recovery',this)">&#128680; Recovery Protocol</button>
+    <button class="tab-btn" onclick="switchTab('tracker',this)">&#128197; 7-Day Tracker</button>
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       WORKSHEET 1 — IDENTITY AUDIT
+  ═════════════════════════════════════════════ -->
+  <div id="ws-identity" class="worksheet">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon">&#128260;</div>
+        <div>
+          <div class="card-title">The Identity Audit</div>
+          <div class="card-chapter">Chapters 1 &amp; 3 &middot; The Mind Behind the Mirror</div>
+        </div>
+      </div>
+      <p class="card-desc">Beneath every failed attempt is an unexamined belief. Before you can build the new you, you have to see the old story clearly. For each "Old Story" replace it with a new identity statement — the person you are <em>becoming</em>.</p>
+
+      <div id="identity-rows"></div>
+
+      <div class="divider"></div>
+
+      <div class="evidence-box">
+        <div class="evidence-title">&#129001; The Small Evidence Box</div>
+        <div class="evidence-prompt">"What is one 2-minute task you did today that proves your new identity?"</div>
+        <textarea id="evidence" placeholder="e.g. I drank a glass of water before my coffee. It was tiny — but I did what I said I would do."></textarea>
+        <p style="font-size:12px;color:var(--subtle);margin-top:8px;">&#128161; Every small kept promise is a vote for the person you&#39;re becoming.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       WORKSHEET 2 — HABIT BLUEPRINT
+  ═════════════════════════════════════════════ -->
+  <div id="ws-habits" class="worksheet" style="display:none">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon">&#9881;&#65039;</div>
+        <div>
+          <div class="card-title">Habit Stacking Blueprint</div>
+          <div class="card-chapter">Chapters 5 &amp; 8 &middot; Engineering Discipline</div>
+        </div>
+      </div>
+      <p class="card-desc">Motivation is a dead end. Systems win. Fill in your personal habit stack — attaching each new behavior to something you already do automatically. Once designed, this runs on autopilot.</p>
+
+      <div class="section-label">The Formula</div>
+      <div class="formula-box">
+        <div class="formula-code">After [Current Habit], I will [New Tiny Action].</div>
+        <div class="formula-note">Your existing habit is the trigger. The new behavior borrows its momentum.</div>
+      </div>
+
+      <div class="habit-stack">
+        <div class="stack-title">&#127749; Morning Stack</div>
+        <div class="formula-row">
+          <span class="formula-static">After I</span>
+          <input type="text" class="formula-input" id="anchor-0" placeholder="brush my teeth" />
+          <span class="formula-static">, I will</span>
+          <input type="text" class="formula-input" id="action-0" placeholder="drink 500ml of water" />
+        </div>
+      </div>
+
+      <div class="habit-stack">
+        <div class="stack-title">&#128188; Work Stack</div>
+        <div class="formula-row">
+          <span class="formula-static">After I</span>
+          <input type="text" class="formula-input" id="anchor-1" placeholder="close my laptop for lunch" />
+          <span class="formula-static">, I will</span>
+          <input type="text" class="formula-input" id="action-1" placeholder="walk for 10 minutes" />
+        </div>
+      </div>
+
+      <div class="habit-stack">
+        <div class="stack-title">&#127769; Evening Stack</div>
+        <div class="formula-row">
+          <span class="formula-static">After I</span>
+          <input type="text" class="formula-input" id="anchor-2" placeholder="put on my pajamas" />
+          <span class="formula-static">, I will</span>
+          <input type="text" class="formula-input" id="action-2" placeholder="pack my gym bag for tomorrow" />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="section-label">Friction Removal</div>
+      <p style="font-size:13px;color:var(--subtle2);margin-bottom:10px;line-height:1.6;">One thing you will remove or make harder to reach in your environment this week:</p>
+      <textarea id="friction" placeholder="e.g. I'll move the biscuits to the top shelf. I'll delete the food delivery app from my home screen. I'll put my gym shoes by the front door."></textarea>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       WORKSHEET 3 — RECOVERY PROTOCOL
+  ═════════════════════════════════════════════ -->
+  <div id="ws-recovery" class="worksheet" style="display:none">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon gold-bg">&#128680;</div>
+        <div>
+          <div class="card-title">Emergency Recovery Protocol</div>
+          <div class="card-chapter">Chapter 9 &middot; The Art of the Fast Recovery</div>
+        </div>
+      </div>
+
+      <div class="emergency-banner">
+        <div class="emergency-title">&#128274; Break Glass in Case of Emergency</div>
+        <div class="emergency-desc">Fill this out NOW — before you slip. When you&#39;re in the middle of a derail, you won&#39;t want to think. This sheet does the thinking for you.</div>
+      </div>
+
+      <div class="section-label">Step 1 — The Slip-Up Trigger</div>
+      <p style="font-size:13px;color:var(--subtle2);margin-bottom:10px;">What typically causes you to fall off? Be specific and honest.</p>
+      <textarea id="slip-trigger" placeholder="e.g. A stressful meeting at work... Late nights when I'm exhausted... Social events where I feel pressure to join in..."></textarea>
+
+      <div class="divider"></div>
+
+      <div class="section-label">Step 2 — The 24-Hour Return Rule</div>
+      <p style="font-size:13px;color:var(--subtle2);margin-bottom:14px;">3 tiny actions you will take in the next 4 hours to return to your system:</p>
+      <div class="step-row">
+        <div class="step-num">1</div>
+        <input type="text" id="return-0" placeholder="Drink a full glass of water right now" />
+      </div>
+      <div class="step-row">
+        <div class="step-num">2</div>
+        <input type="text" id="return-1" placeholder="Eat a normal, protein-forward next meal" />
+      </div>
+      <div class="step-row">
+        <div class="step-num">3</div>
+        <input type="text" id="return-2" placeholder="Do 5 minutes of movement — a short walk, anything" />
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section-label">Step 3 — The No-Guilt Script</div>
+      <div class="script-box">
+        <div class="script-title">Fill In Your Script</div>
+        <div class="script-line">
+          <span class="script-static">I ate</span>
+          <input type="text" class="script-fill" id="script-food" placeholder="[the thing]" />
+          <span class="script-static">, and that&#39;s okay.</span>
+        </div>
+        <div class="script-line">
+          <span class="script-static">One meal doesn&#39;t define me. My next decision is to</span>
+        </div>
+        <div class="script-line">
+          <input type="text" class="script-fill" id="script-action" placeholder="[specific next action]" style="min-width:200px;" />
+          <span class="script-static">.</span>
+        </div>
+        <div class="script-preview">
+          Preview: <em id="script-preview-text" style="color:#CBD5E1;">Fill in the blanks above to build your personal no-guilt script.</em>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       WORKSHEET 4 — 7-DAY TRACKER
+  ═════════════════════════════════════════════ -->
+  <div id="ws-tracker" class="worksheet" style="display:none">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon mid-bg">&#128197;</div>
+        <div>
+          <div class="card-title">7-Day Consistency Scorecard</div>
+          <div class="card-chapter">Chapter 10 &middot; Discipline Boot Camp</div>
+        </div>
+      </div>
+      <p class="card-desc">This isn&#39;t a habit tracker — it&#39;s a Consistency Scorecard. You&#39;re not measuring perfection. You&#39;re measuring whether you showed up, even on the day you didn&#39;t want to.</p>
+
+      <div class="section-label">Your Single Non-Negotiable</div>
+      <p style="font-size:13px;color:var(--subtle2);margin-bottom:10px;">One habit. Must happen every day. No exceptions.</p>
+      <input type="text" id="non-neg" placeholder="e.g. 10-minute walk after dinner" style="margin-bottom:22px;" />
+
+      <div class="divider"></div>
+
+      <div class="section-label">WIN Checkboxes</div>
+      <p style="font-size:12px;color:var(--subtle);margin-bottom:14px;">Click each day to log your WIN — showing up even when you didn&#39;t feel like it.</p>
+      <div class="tracker-grid" id="tracker-grid"></div>
+      <div class="win-count" id="win-count">0 / 7 wins logged</div>
+
+      <div class="divider"></div>
+
+      <div class="section-label">Evening Reflection — Craving Log</div>
+      <p style="font-size:12px;color:var(--subtle);margin-bottom:14px;">Did you outlast a craving today? If yes, what did you do for those 10 minutes?</p>
+      <div class="craving-header">
+        <span>Day</span>
+        <span>What I did instead</span>
+        <span style="text-align:center">Y / N</span>
+      </div>
+      <div id="craving-rows"></div>
+
+      <div class="final-banner">
+        <div class="final-title">Seven Days. Seven Checkmarks.</div>
+        <div class="final-body">When you&#39;re done, evaluate your consistency — not your weight. Did you show up on the day you didn&#39;t feel like it? That&#39;s the transformation.</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+<div class="toast" id="toast">&#10003; AUTO-SAVED</div>
+
+<script>
+/* ─── STATE ─── */
+var S = {
+  oldStories:    ['','',''],
+  newIdentities: ['','',''],
+  evidence:      '',
+  anchors:       ['','',''],
+  actions:       ['','',''],
+  friction:      '',
+  slipTrigger:   '',
+  returnActions: ['','',''],
+  scriptFood:    '',
+  scriptAction:  '',
+  nonNeg:        '',
+  dayChecks:     [false,false,false,false,false,false,false],
+  cravingYN:     [null,null,null,null,null,null,null],
+  cravingNotes:  ['','','','','','','']
+};
+
+/* ─── PERSIST ─── */
+function load() {
+  try { var d = localStorage.getItem('cc-v1'); if(d) Object.assign(S, JSON.parse(d)); } catch(e){}
+}
+var saveTimer;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){
+    try { localStorage.setItem('cc-v1', JSON.stringify(S)); } catch(e){}
+    var t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 1800);
+  }, 700);
+}
+
+/* ─── BUILD IDENTITY ROWS ─── */
+function buildIdentityRows() {
+  var oldP = ['"I\'m just not a morning person."', '"I have no willpower."', '"I always fail eventually."'];
+  var newP = ['"I am someone who never misses two days in a row."', '"I am someone who acts before feeling ready."', '"I am someone who recovers fast and keeps going."'];
+  var html = '';
+  for (var i = 0; i < 3; i++) {
+    html += '<div style="margin-bottom:18px;">' +
+      '<div class="identity-badge">Identity #' + (i+1) + '</div>' +
+      '<div class="two-col">' +
+        '<div class="col-box red-box">' +
+          '<div class="col-label red">&#10060; Old Story</div>' +
+          '<label class="field-label">What do you tell yourself when you fail?</label>' +
+          '<textarea id="old-' + i + '" placeholder="' + oldP[i] + '">' + esc(S.oldStories[i]) + '</textarea>' +
+        '</div>' +
+        '<div class="col-box green-box">' +
+          '<div class="col-label green">&#9989; New Identity</div>' +
+          '<label class="field-label">Who are you becoming instead?</label>' +
+          '<textarea id="new-' + i + '" placeholder="' + newP[i] + '">' + esc(S.newIdentities[i]) + '</textarea>' +
+        '</div>' +
+      '</div></div>';
+  }
+  document.getElementById('identity-rows').innerHTML = html;
+  for (var j = 0; j < 3; j++) {
+    (function(idx){
+      document.getElementById('old-'+idx).addEventListener('input', function(){ S.oldStories[idx]=this.value; progress(); save(); });
+      document.getElementById('new-'+idx).addEventListener('input', function(){ S.newIdentities[idx]=this.value; progress(); save(); });
+    })(j);
+  }
+  var ev = document.getElementById('evidence');
+  ev.addEventListener('input', function(){ S.evidence=this.value; progress(); save(); });
+}
+
+/* ─── BUILD TRACKER ─── */
+function buildTracker() {
+  var g = document.getElementById('tracker-grid');
+  var html = '';
+  for (var i = 0; i < 7; i++) {
+    var c = S.dayChecks[i];
+    html += '<div class="day-col">' +
+      '<div class="day-head"><div class="day-head-num">' + (i+1) + '</div><div class="day-head-txt">Day</div></div>' +
+      '<div class="day-win' + (c?' win-checked':'') + '" data-day="' + i + '">' +
+        '<div class="win-label-txt">WIN</div>' +
+        '<div class="win-circle">' + (c ? '&#10003;' : '') + '</div>' +
+      '</div></div>';
+  }
+  g.innerHTML = html;
+  g.querySelectorAll('.day-win').forEach(function(el){
+    el.addEventListener('click', function(){
+      var d = parseInt(this.getAttribute('data-day'));
+      S.dayChecks[d] = !S.dayChecks[d];
+      buildTracker(); progress(); save();
+    });
+  });
+  document.getElementById('win-count').textContent = S.dayChecks.filter(Boolean).length + ' / 7 wins logged';
+
+  var rows = document.getElementById('craving-rows');
+  var rhtml = '';
+  for (var i = 0; i < 7; i++) {
+    var yn = S.cravingYN[i];
+    rhtml += '<div class="craving-row">' +
+      '<div class="craving-day-lbl">Day ' + (i+1) + '</div>' +
+      '<input type="text" class="craving-note" id="cn-' + i + '" value="' + esc(S.cravingNotes[i]) + '" placeholder="What did you do instead?" />' +
+      '<div class="yn-wrap">' +
+        '<button class="yn-btn' + (yn===true?' yn-yes':'') + '" data-day="' + i + '" data-val="y">Y</button>' +
+        '<button class="yn-btn' + (yn===false?' yn-no':'') + '" data-day="' + i + '" data-val="n">N</button>' +
+      '</div></div>';
+  }
+  rows.innerHTML = rhtml;
+  rows.querySelectorAll('.yn-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var d = parseInt(this.getAttribute('data-day'));
+      var v = this.getAttribute('data-val') === 'y';
+      S.cravingYN[d] = S.cravingYN[d] === v ? null : v;
+      buildTracker(); save();
+    });
+  });
+  for (var i = 0; i < 7; i++) {
+    (function(idx){
+      var el = document.getElementById('cn-' + idx);
+      if(el) el.addEventListener('input', function(){ S.cravingNotes[idx]=this.value; save(); });
+    })(i);
+  }
+}
+
+/* ─── RESTORE FIELDS ─── */
+function restore() {
+  var ids = { 'evidence':'evidence', 'anchor-0':'anchors/0', 'anchor-1':'anchors/1', 'anchor-2':'anchors/2',
+    'action-0':'actions/0', 'action-1':'actions/1', 'action-2':'actions/2',
+    'friction':'friction', 'slip-trigger':'slipTrigger',
+    'return-0':'returnActions/0', 'return-1':'returnActions/1', 'return-2':'returnActions/2',
+    'script-food':'scriptFood', 'script-action':'scriptAction', 'non-neg':'nonNeg' };
+  Object.keys(ids).forEach(function(id){
+    var el = document.getElementById(id);
+    if(!el) return;
+    var path = ids[id].split('/');
+    el.value = path.length > 1 ? S[path[0]][parseInt(path[1])] : S[path[0]];
+  });
+  updatePreview();
+}
+
+/* ─── WIRE HABIT FIELDS ─── */
+function wireHabits() {
+  for (var i = 0; i < 3; i++) {
+    (function(idx){
+      var a = document.getElementById('anchor-'+idx);
+      var b = document.getElementById('action-'+idx);
+      if(a) a.addEventListener('input', function(){ S.anchors[idx]=this.value; progress(); save(); });
+      if(b) b.addEventListener('input', function(){ S.actions[idx]=this.value; progress(); save(); });
+    })(i);
+  }
+  var fr = document.getElementById('friction');
+  if(fr) fr.addEventListener('input', function(){ S.friction=this.value; progress(); save(); });
+}
+
+/* ─── WIRE RECOVERY FIELDS ─── */
+function wireRecovery() {
+  var st = document.getElementById('slip-trigger');
+  if(st) st.addEventListener('input', function(){ S.slipTrigger=this.value; progress(); save(); });
+  for (var i = 0; i < 3; i++) {
+    (function(idx){
+      var r = document.getElementById('return-'+idx);
+      if(r) r.addEventListener('input', function(){ S.returnActions[idx]=this.value; progress(); save(); });
+    })(i);
+  }
+  var sf = document.getElementById('script-food');
+  var sa = document.getElementById('script-action');
+  if(sf) sf.addEventListener('input', function(){ S.scriptFood=this.value; updatePreview(); progress(); save(); });
+  if(sa) sa.addEventListener('input', function(){ S.scriptAction=this.value; updatePreview(); progress(); save(); });
+}
+
+/* ─── WIRE TRACKER ─── */
+function wireTracker() {
+  var nn = document.getElementById('non-neg');
+  if(nn) nn.addEventListener('input', function(){ S.nonNeg=this.value; progress(); save(); });
+}
+
+/* ─── PREVIEW ─── */
+function updatePreview() {
+  var food   = (document.getElementById('script-food')   || {}).value || '';
+  var action = (document.getElementById('script-action') || {}).value || '';
+  var el = document.getElementById('script-preview-text');
+  if(!el) return;
+  if(!food && !action) {
+    el.innerHTML = 'Fill in the blanks above to build your personal no-guilt script.';
+    return;
+  }
+  var f = food   ? '<span class="preview-val">' + esc(food)   + '</span>' : '___';
+  var a = action ? '<span class="preview-val">' + esc(action) + '</span>' : '___';
+  el.innerHTML = '&ldquo;I ate ' + f + ', and that&rsquo;s okay. One meal doesn&rsquo;t define me. My next decision is to ' + a + '.&rdquo;';
+}
+
+/* ─── PROGRESS ─── */
+function progress() {
+  var filled = 0, total = 23;
+  S.oldStories.forEach(function(v){ if(v.trim()) filled++; });
+  S.newIdentities.forEach(function(v){ if(v.trim()) filled++; });
+  if(S.evidence.trim()) filled++;
+  S.anchors.forEach(function(v){ if(v.trim()) filled++; });
+  S.actions.forEach(function(v){ if(v.trim()) filled++; });
+  if(S.friction.trim()) filled++;
+  if(S.slipTrigger.trim()) filled++;
+  S.returnActions.forEach(function(v){ if(v.trim()) filled++; });
+  if(S.scriptFood.trim()) filled++;
+  if(S.scriptAction.trim()) filled++;
+  if(S.nonNeg.trim()) filled++;
+  S.dayChecks.forEach(function(v){ if(v) filled++; });
+  var pct = Math.round(filled / total * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = pct + '% complete \u00B7 ' + filled + '/' + total + ' fields filled';
+}
+
+/* ─── TABS ─── */
+function switchTab(id, btn) {
+  ['identity','habits','recovery','tracker'].forEach(function(t){
+    var ws = document.getElementById('ws-'+t);
+    if(ws) ws.style.display = (t === id) ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  setTimeout(function(){
+    restore();
+    if(id === 'habits')   wireHabits();
+    if(id === 'recovery') wireRecovery();
+    if(id === 'tracker')  { buildTracker(); wireTracker(); }
+    progress();
+  }, 10);
+}
+
+/* ─── ESCAPE HTML ─── */
+function esc(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ─── INIT ─── */
+load();
+buildIdentityRows();
+restore();
+buildTracker();
+progress();
+</script>
+</body>
+</html>
